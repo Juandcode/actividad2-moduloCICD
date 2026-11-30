@@ -29,3 +29,10 @@ jobs:
     defaults:
       run:
         working-directory: GestionClinicaNutricionalService
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+    - name: Disparar deploy en Render
+      run: curl --fail -sS -X POST "${{ secrets.RENDER_DEPLOY_HOOK_URL }}"
