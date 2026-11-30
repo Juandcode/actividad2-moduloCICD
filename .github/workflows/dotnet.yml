@@ -11,9 +11,7 @@ on:
 
 jobs:
   build:
-
     runs-on: ubuntu-latest
-
     services:
       sqlserver:
         image: mcr.microsoft.com/mssql/server:2022-latest
@@ -22,7 +20,6 @@ jobs:
           MSSQL_SA_PASSWORD: "YourStrong@Passw0rd"
         ports:
           - 1433:1433
-
     steps:
     - uses: actions/checkout@v4
     - name: Setup .NET
@@ -51,3 +48,10 @@ jobs:
     defaults:
       run:
         working-directory: GestionClinicaNutricionalService
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+    - name: Disparar deploy en Render
+      run: curl --fail -sS -X POST "${{ secrets.RENDER_DEPLOY_HOOK_URL }}"
